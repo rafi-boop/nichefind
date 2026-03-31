@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NicheFind — TikTok Page Discovery</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --white:#fff;--bg:#f7f7f5;--border:#e8e8e4;--border-dark:#d0d0ca;
+  --text:#1a1a18;--mid:#6b6b65;--light:#9e9e97;
+  --green:#1a7a4a;--green-bg:#edf7f2;--green-bd:#b7e4cb;
+  --orange:#c45c00;--orange-bg:#fff3e8;--orange-bd:#f5c99a;
+  --blue:#1a5fa8;--blue-bg:#eaf2ff;--blue-bd:#b3d4f5;
+  --red:#b91c1c;--red-bg:#fff1f1;--red-bd:#fdb8b8;
+  --gold:#92620a;--gold-bg:#fffbeb;--gold-bd:#f5d87a;
+  --purple:#6d28d9;--purple-bg:#f3f0ff;--purple-bd:#c4b5fd;
+}
+body{background:var(--bg);color:var(--text);font-family:'Geist',sans-serif;font-size:13.5px;line-height:1.5;}
+
+/* LOGIN */
+#loginScreen{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;align-items:center;justify-content:center;}
+#loginScreen.hidden{display:none;}
+.login-card{background:var(--white);border:1px solid var(--border);border-radius:20px;padding:48px;width:440px;max-width:95vw;text-align:center;box-shadow:0 4px 40px rgba(0,0,0,0.06);animation:slideUp 0.3s ease;}
+@keyframes slideUp{from{transform:translateY(14px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.login-logo{font-family:'Instrument Serif',serif;font-size:36px;letter-spacing:-0.5px;margin-bottom:4px;}
+.login-logo em{font-style:italic;color:var(--mid);}
+.login-tag{font-size:12px;color:var(--light);font-family:'Geist Mono',monospace;margin-bottom:32px;}
+.login-feats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:28px;text-align:left;}
+.lf{display:flex;align-items:flex-start;gap:8px;padding:11px;background:var(--bg);border:1px solid var(--border);border-radius:9px;}
+.lf-icon{font-size:15px;flex-shrink:0;}
+.lf-text{font-size:12px;color:var(--mid);line-height:1.4;}
+.lf-text strong{color:var(--text);display:block;font-size:12.5px;}
+.divider{display:flex;align-items:center;gap:12px;margin-bottom:22px;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.divider span{font-size:12px;color:var(--light);}
+.g-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:13px 20px;background:var(--white);border:1.5px solid var(--border);border-radius:10px;cursor:pointer;font-family:'Geist',sans-serif;font-size:14px;font-weight:500;color:var(--text);transition:all 0.15s;margin-bottom:14px;}
+.g-btn:hover{border-color:var(--border-dark);background:#fafaf8;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+.g-icon{width:20px;height:20px;flex-shrink:0;}
+.login-note{font-size:11.5px;color:var(--light);line-height:1.6;margin-top:20px;padding-top:18px;border-top:1px solid var(--border);}
+
+/* APP */
+#appShell{display:none;}
+#appShell.visible{display:flex;flex-direction:column;min-height:100vh;}
+.app{display:flex;flex:1;}
+
+/* SIDEBAR */
+.sidebar{width:268px;flex-shrink:0;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.sb-head{padding:24px 22px 18px;border-bottom:1px solid var(--border);}
+.logo{font-family:'Instrument Serif',serif;font-size:22px;letter-spacing:-0.3px;margin-bottom:2px;}
+.logo em{font-style:italic;color:var(--mid);}
+.logo-tag{font-size:11px;color:var(--light);font-family:'Geist Mono',monospace;}
+.sb-body{padding:16px 22px;flex:1;display:flex;flex-direction:column;gap:16px;}
+.fl{display:flex;flex-direction:column;gap:6px;}
+.fl-label{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.9px;color:var(--light);font-family:'Geist Mono',monospace;}
+select{width:100%;padding:8px 30px 8px 10px;border:1px solid var(--border);border-radius:7px;background:var(--white);color:var(--text);font-family:'Geist',sans-serif;font-size:13px;outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239e9e97' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;transition:border-color 0.15s;}
+select:focus{border-color:var(--text);}
+.range-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.range-val{font-family:'Geist Mono',monospace;font-size:12px;font-weight:500;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:2px 8px;}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:var(--border-dark);border-radius:2px;outline:none;cursor:pointer;border:none;padding:0;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--text);cursor:pointer;border:3px solid var(--white);box-shadow:0 0 0 1.5px var(--text);}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--text);cursor:pointer;border:3px solid var(--white);box-shadow:0 0 0 1.5px var(--text);}
+.range-ends{display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--light);font-family:'Geist Mono',monospace;}
+.tog-group{border:1px solid var(--border);border-radius:9px;overflow:hidden;}
+.tog-row{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--white);border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.1s;user-select:none;}
+.tog-row:last-child{border-bottom:none;}
+.tog-row:hover{background:var(--bg);}
+.tog-name{font-size:13px;}
+.sw{width:34px;height:20px;background:var(--border-dark);border-radius:10px;position:relative;transition:background 0.18s;flex-shrink:0;}
+.sw.on{background:var(--text);}
+.sw::after{content:'';position:absolute;width:14px;height:14px;background:var(--white);border-radius:50%;top:3px;left:3px;transition:left 0.18s;}
+.sw.on::after{left:17px;}
+.sb-foot{padding:16px 22px;border-top:1px solid var(--border);}
+.run-btn{width:100%;padding:11px;background:var(--text);color:var(--white);border:none;border-radius:9px;font-family:'Geist',sans-serif;font-weight:600;font-size:13.5px;cursor:pointer;transition:opacity 0.15s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.run-btn:hover{opacity:0.82;}
+.run-btn:disabled{opacity:0.38;cursor:not-allowed;}
+.run-meta{margin-top:8px;text-align:center;font-size:11px;color:var(--light);font-family:'Geist Mono',monospace;line-height:1.7;}
+
+/* TOP NAV */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.top-nav{background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px 0 32px;height:52px;}
+.nav-brand{font-family:'Instrument Serif',serif;font-size:17px;margin-right:28px;white-space:nowrap;}
+.nav-brand em{font-style:italic;color:var(--mid);}
+.nav-tabs{display:flex;}
+.nav-tab{padding:0 18px;height:52px;display:flex;align-items:center;font-size:13px;font-weight:500;color:var(--light);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;white-space:nowrap;user-select:none;}
+.nav-tab:hover{color:var(--text);}
+.nav-tab.active{color:var(--text);border-bottom-color:var(--text);}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:12px;}
+.scrape-badge{display:flex;align-items:center;gap:6px;font-size:11.5px;font-family:'Geist Mono',monospace;color:var(--light);}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+
+/* USER MENU */
+.user-menu{position:relative;}
+.user-pill{display:flex;align-items:center;gap:8px;padding:5px 11px 5px 5px;border:1px solid var(--border);border-radius:24px;cursor:pointer;background:var(--white);transition:all 0.13s;user-select:none;}
+.user-pill:hover{border-color:var(--border-dark);}
+.u-av-img{width:26px;height:26px;border-radius:50%;object-fit:cover;border:1px solid var(--border);}
+.u-av-ini{width:26px;height:26px;border-radius:50%;background:var(--text);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;font-family:'Geist Mono',monospace;flex-shrink:0;}
+.u-name{font-size:12.5px;font-weight:500;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.u-chev{color:var(--light);font-size:10px;transition:transform 0.15s;}
+.user-pill.open .u-chev{transform:rotate(180deg);}
+.u-drop{position:absolute;top:calc(100% + 8px);right:0;background:var(--white);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.1);min-width:210px;overflow:hidden;z-index:100;display:none;animation:dropIn 0.15s ease;}
+@keyframes dropIn{from{transform:translateY(-6px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.u-drop.open{display:block;}
+.u-drop-hd{padding:13px 15px;border-bottom:1px solid var(--border);background:var(--bg);}
+.u-drop-name{font-size:13.5px;font-weight:600;margin-bottom:1px;}
+.u-drop-email{font-size:11.5px;color:var(--light);font-family:'Geist Mono',monospace;}
+.u-drop-item{display:flex;align-items:center;gap:9px;padding:10px 15px;font-size:13px;color:var(--mid);cursor:pointer;transition:background 0.1s;border-bottom:1px solid var(--border);}
+.u-drop-item:last-child{border-bottom:none;}
+.u-drop-item:hover{background:var(--bg);color:var(--text);}
+.u-drop-item.danger{color:var(--red);}
+.u-drop-item.danger:hover{background:var(--red-bg);}
+
+/* PAGES */
+.page{display:none;padding:30px 34px 60px;}
+.page.active{display:block;}
+.pg-title{font-family:'Instrument Serif',serif;font-size:30px;letter-spacing:-0.4px;margin-bottom:4px;}
+.pg-title em{font-style:italic;color:var(--mid);}
+.pg-sub{font-size:13px;color:var(--light);margin-bottom:24px;}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:24px;}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:11px;padding:17px 19px;}
+.stat-label{font-size:10.5px;color:var(--light);font-family:'Geist Mono',monospace;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;}
+.stat-num{font-family:'Instrument Serif',serif;font-size:32px;color:var(--text);line-height:1;margin-bottom:3px;}
+.stat-delta{font-size:12px;color:var(--light);}
+.stat-delta.up{color:var(--green);}
+
+/* ACTION BAR */
+.action-bar{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.a-btn{display:flex;align-items:center;gap:7px;padding:8px 15px;border-radius:8px;border:1px solid var(--border);background:var(--white);color:var(--mid);font-family:'Geist',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.13s;white-space:nowrap;}
+.a-btn:hover{border-color:var(--border-dark);color:var(--text);}
+.a-btn.dark{background:var(--text);color:var(--white);border-color:var(--text);}
+.a-btn.dark:hover{opacity:0.82;}
+.a-btn.sound{background:var(--purple-bg);color:var(--purple);border-color:var(--purple-bd);}
+.a-btn.sound:hover{background:#ede9fe;}
+.a-right{margin-left:auto;display:flex;gap:8px;align-items:center;}
+.s-wrap{position:relative;display:flex;align-items:center;}
+.s-ico{position:absolute;left:10px;color:var(--light);pointer-events:none;}
+.s-inp{padding:8px 11px 8px 31px;border:1px solid var(--border);border-radius:7px;background:var(--white);color:var(--text);font-family:'Geist',sans-serif;font-size:13px;outline:none;width:200px;transition:border-color 0.13s;}
+.s-inp:focus{border-color:var(--border-dark);}
+.s-inp::placeholder{color:var(--light);}
+
+/* CHIPS */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:13px;}
+.chip{padding:5px 13px;border-radius:20px;border:1px solid var(--border);background:var(--white);color:var(--mid);font-size:12.5px;cursor:pointer;transition:all 0.13s;white-space:nowrap;user-select:none;}
+.chip:hover{border-color:var(--border-dark);color:var(--text);}
+.chip.active{background:var(--text);border-color:var(--text);color:var(--white);}
+
+/* TABLE */
+.res-line{font-size:12px;color:var(--light);margin-bottom:11px;font-family:'Geist Mono',monospace;}
+.res-line strong{color:var(--text);}
+.tbl-card{background:var(--white);border:1px solid var(--border);border-radius:13px;overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+thead{background:var(--bg);}
+th{padding:9px 14px;text-align:left;font-size:10.5px;font-family:'Geist Mono',monospace;font-weight:500;text-transform:uppercase;letter-spacing:0.8px;color:var(--light);border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none;}
+th:hover{color:var(--text);}
+td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tbody tr{transition:background 0.1s;}
+tbody tr:hover td{background:#fafaf8;}
+.acc-cell{display:flex;align-items:center;gap:10px;}
+.av{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:11px;color:var(--white);flex-shrink:0;font-family:'Geist Mono',monospace;}
+.av0{background:#2d6a4f;}.av1{background:#1a5fa8;}.av2{background:#7b2d8b;}
+.av3{background:#c45c00;}.av4{background:#8b2e2e;}.av5{background:#2d5a8b;}
+.av6{background:#4a7c59;}.av7{background:#6b4c9a;}
+.h-name{font-weight:500;font-size:13px;margin-bottom:1px;display:flex;align-items:center;gap:5px;}
+.bio-cl{font-size:11.5px;color:var(--light);max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.niche-pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;background:var(--bg);border:1px solid var(--border);font-size:12px;color:var(--mid);white-space:nowrap;}
+.mono{font-family:'Geist Mono',monospace;font-size:13px;}
+.sc-cell{display:flex;align-items:center;gap:7px;}
+.sc-track{width:44px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.sc-fill{height:100%;border-radius:2px;}
+.f-hi{background:var(--green);}.f-mi{background:var(--orange);}.f-lo{background:var(--red);}
+.sc-num{font-family:'Geist Mono',monospace;font-size:12px;font-weight:500;}
+.email-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;background:var(--green-bg);border:1px solid var(--green-bd);border-radius:5px;font-family:'Geist Mono',monospace;font-size:11px;color:var(--green);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.no-email{font-size:12px;color:var(--light);font-style:italic;}
+.sbadge{display:inline-flex;align-items:center;font-size:12px;padding:3px 9px;border-radius:20px;font-weight:500;white-space:nowrap;}
+.s-new{background:var(--blue-bg);color:var(--blue);}
+.s-pending{background:var(--orange-bg);color:var(--orange);}
+.s-contacted{background:var(--bg);color:var(--light);border:1px solid var(--border);}
+.s-replied{background:var(--green-bg);color:var(--green);}
+.viral-tag{font-size:10px;background:#fff0f3;color:#c0144e;border:1px solid #f5b8cb;border-radius:4px;padding:1px 5px;font-family:'Geist Mono',monospace;font-weight:500;}
+.src-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:12px;font-size:10.5px;font-family:'Geist Mono',monospace;font-weight:500;white-space:nowrap;}
+.src-s{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-bd);}
+.src-m{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd);}
+.src-snd{background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-bd);}
+.star-btn{background:none;border:none;cursor:pointer;font-size:15px;line-height:1;opacity:0.25;transition:opacity 0.15s;padding:2px;flex-shrink:0;}
+.star-btn.starred{opacity:1;}
+.note-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue);vertical-align:middle;}
+.ag{display:flex;gap:5px;flex-wrap:wrap;}
+.btn-s{padding:5px 10px;border-radius:6px;font-family:'Geist',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.12s;border:1px solid var(--border);background:var(--white);color:var(--mid);}
+.btn-s:hover{border-color:var(--border-dark);color:var(--text);background:var(--bg);}
+.btn-s.prim{background:var(--text);color:var(--white);border-color:var(--text);}
+.btn-s.prim:hover{opacity:0.8;}
+.btn-s.note{border-color:var(--blue-bd);color:var(--blue);background:var(--blue-bg);}
+.btn-s.note:hover{border-color:var(--blue);}
+.btn-s.edit{border-color:var(--border-dark);color:var(--mid);}
+.btn-s.danger{border-color:var(--red-bd);color:var(--red);background:var(--white);}
+.btn-s.danger:hover{background:var(--red-bg);}
+
+/* PAGINATION */
+.pag{display:flex;align-items:center;justify-content:space-between;padding:12px 17px;border-top:1px solid var(--border);background:var(--bg);}
+.pag-info{font-size:12px;color:var(--light);font-family:'Geist Mono',monospace;}
+.pag-btns{display:flex;gap:4px;}
+.pag-btn{min-width:28px;height:28px;padding:0 6px;border-radius:6px;border:1px solid var(--border);background:var(--white);color:var(--mid);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.12s;font-family:'Geist Mono',monospace;}
+.pag-btn:hover:not(.active){border-color:var(--border-dark);color:var(--text);}
+.pag-btn.active{background:var(--text);border-color:var(--text);color:var(--white);}
+
+/* EMPTY */
+.empty{padding:52px 32px;text-align:center;}
+.empty p{font-size:15px;color:var(--mid);margin-bottom:5px;font-weight:500;}
+.empty span{font-size:13px;color:var(--light);}
+
+/* FAVOURITES */
+.fav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;}
+.fav-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:18px;cursor:pointer;transition:border-color 0.15s;}
+.fav-card:hover{border-color:var(--border-dark);}
+.fav-hd{display:flex;align-items:center;gap:11px;margin-bottom:13px;}
+.fav-info{flex:1;min-width:0;}
+.fav-handle{font-weight:600;font-size:13.5px;margin-bottom:1px;}
+.fav-niche{font-size:12px;color:var(--light);}
+.fav-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:12px;}
+.fav-stat{background:var(--bg);border-radius:7px;padding:7px 9px;text-align:center;}
+.fav-stat-val{font-family:'Geist Mono',monospace;font-size:12.5px;font-weight:500;margin-bottom:1px;}
+.fav-stat-lbl{font-size:10px;color:var(--light);text-transform:uppercase;letter-spacing:0.4px;}
+.fav-email{font-size:11.5px;color:var(--green);font-family:'Geist Mono',monospace;margin-bottom:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.fav-note{font-size:12px;color:var(--mid);background:var(--bg);border-radius:7px;padding:8px 10px;margin-bottom:11px;line-height:1.5;font-style:italic;}
+.fav-ft{display:flex;align-items:center;justify-content:space-between;}
+.fav-empty{text-align:center;padding:72px 32px;}
+.fav-empty .icon{font-size:44px;margin-bottom:14px;opacity:0.3;}
+.fav-empty p{font-size:15px;color:var(--mid);margin-bottom:5px;font-weight:500;}
+.fav-empty span{font-size:13px;color:var(--light);}
+
+/* TRACKER */
+.tracker-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin-bottom:24px;}
+.tr-stat{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:15px 17px;text-align:center;}
+.tr-num{font-family:'Instrument Serif',serif;font-size:28px;margin-bottom:2px;}
+.tr-lbl{font-size:10.5px;color:var(--light);font-family:'Geist Mono',monospace;text-transform:uppercase;letter-spacing:0.7px;}
+.note-text{font-size:12px;color:var(--mid);font-style:italic;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.no-note{font-size:12px;color:var(--light);font-style:italic;}
+
+/* MANAGE */
+.manage-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:16px;}
+.mtab{padding:9px 17px;font-size:13px;font-weight:500;color:var(--light);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.13s;user-select:none;}
+.mtab:hover{color:var(--text);}
+.mtab.active{color:var(--text);border-bottom-color:var(--text);}
+.loc-txt{font-size:12px;color:var(--mid);}
+.block-alert{background:var(--red-bg);border:1px solid var(--red-bd);border-radius:9px;padding:13px 16px;margin-bottom:14px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--red);}
+
+/* MODALS */
+.modal-bd{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.2);backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center;}
+.modal-bd.open{display:flex;}
+.modal{background:var(--white);border:1px solid var(--border);border-radius:15px;width:500px;max-width:95vw;max-height:90vh;overflow-y:auto;padding:28px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,0.1);animation:fadeUp 0.2s ease;}
+.modal.wide{width:560px;}
+@keyframes fadeUp{from{transform:translateY(10px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-x{position:absolute;top:13px;right:13px;width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--mid);font-size:15px;transition:all 0.12s;}
+.modal-x:hover{background:var(--border);color:var(--text);}
+.modal-title{font-family:'Instrument Serif',serif;font-size:23px;margin-bottom:3px;}
+.modal-sub{font-size:12px;color:var(--light);font-family:'Geist Mono',monospace;margin-bottom:18px;}
+.m-grid{border:1px solid var(--border);border-radius:9px;overflow:hidden;margin-bottom:18px;}
+.m-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 14px;border-bottom:1px solid var(--border);gap:14px;}
+.m-row:last-child{border-bottom:none;}
+.m-key{font-size:11px;color:var(--light);font-family:'Geist Mono',monospace;text-transform:uppercase;letter-spacing:0.5px;flex-shrink:0;}
+.m-val{font-size:13px;text-align:right;word-break:break-all;max-width:270px;}
+.m-val a{color:var(--blue);text-decoration:none;}
+.m-val a:hover{text-decoration:underline;}
+.modal-sec{margin-bottom:18px;}
+.modal-sec-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.9px;color:var(--light);font-family:'Geist Mono',monospace;margin-bottom:9px;}
+textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--white);color:var(--text);font-family:'Geist',sans-serif;font-size:13px;outline:none;resize:vertical;min-height:80px;line-height:1.5;transition:border-color 0.15s;}
+textarea:focus{border-color:var(--text);}
+textarea::placeholder{color:var(--light);}
+.note-hist{display:flex;flex-direction:column;gap:7px;max-height:180px;overflow-y:auto;}
+.note-item{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:9px 12px;}
+.note-txt{font-size:13px;margin-bottom:5px;line-height:1.5;}
+.note-meta{font-size:11px;color:var(--light);font-family:'Geist Mono',monospace;display:flex;justify-content:space-between;}
+.note-del{background:none;border:none;color:var(--light);cursor:pointer;font-size:12px;transition:color 0.12s;}
+.note-del:hover{color:var(--red);}
+.status-sel{padding:8px 30px 8px 10px;border:1px solid var(--border);border-radius:7px;background:var(--white);color:var(--text);font-family:'Geist',sans-serif;font-size:13px;outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239e9e97' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;width:100%;}
+.status-sel:focus{border-color:var(--text);}
+.danger-zone{padding:12px 14px;background:var(--red-bg);border:1px solid var(--red-bd);border-radius:9px;margin-top:4px;}
+.dz-title{font-size:11.5px;font-weight:600;color:var(--red);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;}
+.dz-note{font-size:11.5px;color:var(--red);opacity:0.8;margin-top:8px;}
+
+/* FORMS */
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-label{font-size:11px;font-weight:600;color:var(--text);text-transform:uppercase;letter-spacing:0.6px;font-family:'Geist Mono',monospace;}
+.form-req{color:var(--red);}
+.form-inp{padding:9px 11px;border:1px solid var(--border);border-radius:7px;background:var(--white);color:var(--text);font-family:'Geist',sans-serif;font-size:13px;outline:none;transition:border-color 0.15s;width:100%;}
+.form-inp:focus{border-color:var(--text);}
+.form-inp::placeholder{color:var(--light);}
+.form-hint{font-size:11.5px;color:var(--light);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.modal-footer{display:flex;gap:9px;justify-content:flex-end;padding-top:14px;border-top:1px solid var(--border);margin-top:4px;}
+
+/* SOUND IMPORT */
+.info-box{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:13px 15px;}
+.info-box-title{font-size:12.5px;font-weight:600;margin-bottom:9px;}
+.info-step{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:var(--mid);line-height:1.4;margin-bottom:6px;}
+.info-step:last-child{margin-bottom:0;}
+.info-num{width:19px;height:19px;border-radius:50%;background:var(--text);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;font-family:'Geist Mono',monospace;}
+.imp-prog{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:14px;}
+.imp-step{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--mid);padding:5px 0;border-bottom:1px solid var(--border);}
+.imp-step:last-child{border-bottom:none;}
+.imp-icon{width:20px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.imp-ok{color:var(--green);}
+.imp-run{color:var(--text);}
+.imp-wait{color:var(--light);}
+.imp-result{background:var(--green-bg);border:1px solid var(--green-bd);border-radius:9px;padding:13px 15px;margin-top:11px;}
+.imp-result-title{font-size:13px;font-weight:600;color:var(--green);margin-bottom:4px;}
+.imp-result-body{font-size:12.5px;color:var(--green);}
+.spinner{width:14px;height:14px;border:2px solid var(--border-dark);border-top-color:var(--text);border-radius:50%;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.lo{display:none;position:fixed;inset:0;background:rgba(247,247,245,0.88);backdrop-filter:blur(4px);z-index:300;align-items:center;justify-content:center;flex-direction:column;gap:13px;}
+.lo.open{display:flex;}
+.lo-spin{width:34px;height:34px;border:2.5px solid var(--border-dark);border-top-color:var(--text);border-radius:50%;animation:spin 0.7s linear infinite;}
+.lo-msg{font-size:14px;color:var(--text);font-weight:500;}
+.lo-sub{font-size:12px;color:var(--light);font-family:'Geist Mono',monospace;}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:var(--white);border-radius:9px;padding:11px 17px;font-size:13px;z-index:500;opacity:0;transform:translateY(8px);transition:all 0.25s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,0.12);}
+.toast.show{opacity:1;transform:translateY(0);}
+
+@media(max-width:1100px){.stats-grid,.tracker-stats{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:800px){.sidebar{display:none;}.page{padding:20px;}.top-nav{padding:0 14px;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">Niche<em>Find</em></div>
+    <div class="login-tag">TikTok Page Discovery Platform</div>
+    <div class="login-feats">
+      <div class="lf"><div class="lf-icon">🔍</div><div class="lf-text"><strong>Daily Discovery</strong>New niche pages every morning</div></div>
+      <div class="lf"><div class="lf-icon">✉️</div><div class="lf-text"><strong>Email Extraction</strong>Pulled from bios & Linktrees</div></div>
+      <div class="lf"><div class="lf-icon">⭐</div><div class="lf-text"><strong>Favourites & Notes</strong>Save pages, track history</div></div>
+      <div class="lf"><div class="lf-icon">📊</div><div class="lf-text"><strong>Outreach Tracker</strong>Know where every deal stands</div></div>
+    </div>
+    <div class="divider"><span>Sign in to continue</span></div>
+    <button class="g-btn" onclick="signInDemo()">
+      <svg class="g-icon" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+      Sign in with Google
+    </button>
+    <div class="login-note">Your notes, favourites and outreach data are saved to your account. We never post to Google on your behalf.</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appShell">
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-head">
+    <div class="logo">Niche<em>Find</em></div>
+    <div class="logo-tag">TikTok Page Discovery</div>
+  </div>
+  <div class="sb-body">
+    <div class="fl"><div class="fl-label">Niche</div>
+      <select id="nicheSelect">
+        <option value="all">All Niches</option>
+        <optgroup label="Automotive">
+          <option value="Cars & Supercars">🚗 Cars & Supercars</option>
+          <option value="JDM / Tuner">🏎️ JDM / Tuner</option>
+          <option value="Trucks & Off-Road">🛻 Trucks & Off-Road</option>
+          <option value="Motorcycles">🏍️ Motorcycles</option>
+        </optgroup>
+        <optgroup label="Lifestyle">
+          <option value="Fitness & Gym">💪 Fitness & Gym</option>
+          <option value="Fashion & Style">👗 Fashion & Style</option>
+          <option value="Luxury Lifestyle">💎 Luxury Lifestyle</option>
+          <option value="Travel">✈️ Travel</option>
+          <option value="Food & Cooking">🍔 Food & Cooking</option>
+        </optgroup>
+        <optgroup label="Entertainment">
+          <option value="Gaming">🎮 Gaming</option>
+          <option value="Music / Artists">🎵 Music / Artists</option>
+          <option value="Comedy">😂 Comedy</option>
+          <option value="Dance">💃 Dance</option>
+          <option value="Sports">⚽ Sports</option>
+        </optgroup>
+        <optgroup label="Creative">
+          <option value="Art & Design">🎨 Art & Design</option>
+          <option value="Video Edits">✂️ Video Edits</option>
+          <option value="Photography">📸 Photography</option>
+          <option value="Anime">🌸 Anime</option>
+        </optgroup>
+        <optgroup label="Other">
+          <option value="Finance & Crypto">📈 Finance & Crypto</option>
+          <option value="Motivation">🔥 Motivation</option>
+          <option value="Pets & Animals">🐾 Pets & Animals</option>
+          <option value="Nature">🌿 Nature</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="fl"><div class="fl-label">Max Followers</div>
+      <div class="range-hd"><span class="range-val" id="followerVal">500K</span></div>
+      <input type="range" id="followerSlider" min="0" max="6" value="5" step="1">
+      <div class="range-ends"><span>10K</span><span>No limit</span></div>
+    </div>
+    <div class="fl"><div class="fl-label">Min Avg Views</div>
+      <select id="minViews">
+        <option value="0">Any</option><option value="5000">5,000+</option>
+        <option value="10000" selected>10,000+</option><option value="50000">50,000+</option>
+        <option value="100000">100,000+</option><option value="500000">500,000+</option>
+      </select>
+    </div>
+    <div class="fl"><div class="fl-label">Min Engagement</div>
+      <select id="minEng">
+        <option value="0">Any</option><option value="2">2%+</option>
+        <option value="5" selected>5%+</option><option value="10">10%+</option><option value="15">15%+</option>
+      </select>
+    </div>
+    <div class="fl"><div class="fl-label">Quick Filters</div>
+      <div class="tog-group">
+        <div class="tog-row" onclick="tog('sw-email')"><span class="tog-name">Email extracted only</span><div class="sw on" id="sw-email"></div></div>
+        <div class="tog-row" onclick="tog('sw-contact')"><span class="tog-name">Not yet contacted</span><div class="sw on" id="sw-contact"></div></div>
+        <div class="tog-row" onclick="tog('sw-viral')"><span class="tog-name">Viral posts only 🔥</span><div class="sw" id="sw-viral"></div></div>
+        <div class="tog-row" onclick="tog('sw-active')"><span class="tog-name">Active last 7 days</span><div class="sw on" id="sw-active"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="sb-foot">
+    <button class="run-btn" id="runBtn" onclick="runScraper()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Run Scrape Now
+    </button>
+    <div class="run-meta">⏰ Auto-runs daily · 06:00 UTC<br><span id="lastRun">Last run: Today, 06:02 UTC</span></div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="top-nav">
+    <span class="nav-brand">Niche<em>Find</em></span>
+    <div class="nav-tabs">
+      <div class="nav-tab active" onclick="showPage('discovery',this)">Discovery</div>
+      <div class="nav-tab" onclick="showPage('favourites',this)">⭐ Favourites <span id="favCount" style="font-size:11px;background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-bd);border-radius:10px;padding:1px 7px;margin-left:4px;font-family:'Geist Mono',monospace;">0</span></div>
+      <div class="nav-tab" onclick="showPage('tracker',this)">Outreach Tracker</div>
+      <div class="nav-tab" onclick="showPage('manage',this)">⚙ Manage Pages</div>
+    </div>
+    <div class="nav-right">
+      <div class="scrape-badge"><span class="pulse"></span> Live · <span id="liveCount">20</span> pages</div>
+      <div class="user-menu" id="userMenu">
+        <div class="user-pill" id="userPill" onclick="toggleUMenu()">
+          <img class="u-av-img" id="uAvImg" src="" style="display:none;" alt="">
+          <div class="u-av-ini" id="uAvIni"></div>
+          <span class="u-name" id="uName"></span>
+          <span class="u-chev">▾</span>
+        </div>
+        <div class="u-drop" id="uDrop">
+          <div class="u-drop-hd"><div class="u-drop-name" id="uDropName"></div><div class="u-drop-email" id="uDropEmail"></div></div>
+          <div class="u-drop-item" onclick="exportCSV()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export CSV</div>
+          <div class="u-drop-item danger" onclick="signOut()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DISCOVERY -->
+  <div class="page active" id="page-discovery">
+    <div class="pg-title">Page <em>Discovery</em></div>
+    <div class="pg-sub">Find TikTok creators by niche · extract contacts · track outreach</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Pages Found</div><div class="stat-num" id="st-pages">—</div><div class="stat-delta" id="st-pages-d"></div></div>
+      <div class="stat-card"><div class="stat-label">Emails Extracted</div><div class="stat-num" id="st-emails">—</div><div class="stat-delta" id="st-emails-d"></div></div>
+      <div class="stat-card"><div class="stat-label">Not Contacted</div><div class="stat-num" id="st-new">—</div><div class="stat-delta">Ready for outreach</div></div>
+      <div class="stat-card"><div class="stat-label">Avg Engagement</div><div class="stat-num" id="st-eng">—</div><div class="stat-delta up">Avg engagement rate</div></div>
+    </div>
+    <!-- Action bar with Add + Sound on home page -->
+    <div class="action-bar">
+      <button class="a-btn dark" onclick="openAddModal()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Creator
+      </button>
+      <button class="a-btn sound" onclick="openSoundModal()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        Import from Sound
+      </button>
+      <div class="chips" style="margin-bottom:0;">
+        <div class="chip active" data-chip="all" onclick="setChip(this)">All</div>
+        <div class="chip" data-chip="today" onclick="setChip(this)">New Today</div>
+        <div class="chip" data-chip="viral" onclick="setChip(this)">🔥 Viral</div>
+        <div class="chip" data-chip="hasemail" onclick="setChip(this)">Has Email</div>
+        <div class="chip" data-chip="pending" onclick="setChip(this)">Pending</div>
+        <div class="chip" data-chip="contacted" onclick="setChip(this)">Contacted</div>
+      </div>
+      <div class="a-right">
+        <div class="s-wrap">
+          <svg class="s-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="s-inp" id="searchInp" placeholder="Search @handle or niche…">
+        </div>
+        <button class="a-btn" onclick="exportCSV()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export CSV
+        </button>
+      </div>
+    </div>
+    <div class="res-line" id="resLine" style="margin-top:10px;"></div>
+    <div class="tbl-card">
+      <table>
+        <thead><tr>
+          <th onclick="srt('handle')">Account</th><th onclick="srt('niche')">Niche</th>
+          <th onclick="srt('followers')">Followers ↕</th><th onclick="srt('avgViews')">Avg Views ↕</th>
+          <th onclick="srt('engagement')">Eng % ↕</th><th onclick="srt('score')">Score ↕</th>
+          <th>Email</th><th>Status</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="pag"><span class="pag-info" id="pagInfo"></span><div class="pag-btns" id="pagBtns"></div></div>
+    </div>
+  </div>
+
+  <!-- FAVOURITES -->
+  <div class="page" id="page-favourites">
+    <div class="pg-title">⭐ <em>Favourites</em></div>
+    <div class="pg-sub" style="margin-bottom:22px;">Pages you've starred for priority outreach</div>
+    <div class="fav-grid" id="favGrid"></div>
+    <div id="favEmpty" style="display:none;"><div class="fav-empty"><div class="icon">⭐</div><p>No favourites yet</p><span>Star any page in Discovery to save it here</span></div></div>
+  </div>
+
+  <!-- TRACKER -->
+  <div class="page" id="page-tracker">
+    <div class="pg-title">Outreach <em>Tracker</em></div>
+    <div class="pg-sub" style="margin-bottom:22px;">Track every page your team has contacted</div>
+    <div class="tracker-stats">
+      <div class="tr-stat"><div class="tr-num" id="tr-total">—</div><div class="tr-lbl">Total Pages</div></div>
+      <div class="tr-stat"><div class="tr-num" id="tr-contacted" style="color:var(--mid)">—</div><div class="tr-lbl">Contacted</div></div>
+      <div class="tr-stat"><div class="tr-num" id="tr-pending" style="color:var(--orange)">—</div><div class="tr-lbl">Pending Reply</div></div>
+      <div class="tr-stat"><div class="tr-num" id="tr-replied" style="color:var(--green)">—</div><div class="tr-lbl">Replied / Deal</div></div>
+      <div class="tr-stat"><div class="tr-num" id="tr-new" style="color:var(--blue)">—</div><div class="tr-lbl">Not Contacted</div></div>
+    </div>
+    <div class="chips" id="trackerChips">
+      <div class="chip active" data-tf="all" onclick="setTrackerFilter(this)">All Pages</div>
+      <div class="chip" data-tf="contacted" onclick="setTrackerFilter(this)">Contacted</div>
+      <div class="chip" data-tf="pending" onclick="setTrackerFilter(this)">Pending Reply</div>
+      <div class="chip" data-tf="replied" onclick="setTrackerFilter(this)">Replied</div>
+      <div class="chip" data-tf="new" onclick="setTrackerFilter(this)">Not Contacted</div>
+      <div class="chip" data-tf="hasnote" onclick="setTrackerFilter(this)">Has Note</div>
+    </div>
+    <div class="tbl-card" style="margin-top:14px;">
+      <table>
+        <thead><tr><th>Account</th><th>Niche</th><th>Email</th><th>Status</th><th>Latest Note</th><th>Updated By</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="trackerBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MANAGE -->
+  <div class="page" id="page-manage">
+    <div class="pg-title">Manage <em>Pages</em></div>
+    <div class="pg-sub">Edit categorisations, fix emails, block or remove creators</div>
+    <div class="action-bar">
+      <button class="a-btn dark" onclick="openAddModal()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Creator
+      </button>
+      <button class="a-btn sound" onclick="openSoundModal()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        Import from Sound
+      </button>
+      <div class="a-right">
+        <div class="s-wrap">
+          <svg class="s-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="s-inp" id="manageSearch" placeholder="Search pages…" oninput="renderManage()">
+        </div>
+      </div>
+    </div>
+    <div class="manage-tabs">
+      <div class="mtab active" data-ms="all" onclick="setManageTab(this)">All Pages</div>
+      <div class="mtab" data-ms="manual" onclick="setManageTab(this)">Manually Added</div>
+      <div class="mtab" data-ms="sound" onclick="setManageTab(this)">From Sound</div>
+      <div class="mtab" data-ms="blocklist" onclick="setManageTab(this)">Blocklist <span id="blkCount" style="font-size:11px;background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd);border-radius:10px;padding:1px 7px;margin-left:4px;font-family:'Geist Mono',monospace;">0</span></div>
+    </div>
+    <div id="manageTableWrap">
+      <div class="tbl-card">
+        <table>
+          <thead><tr><th>Account</th><th>Niche</th><th>Location</th><th>Followers</th><th>Email</th><th>Source</th><th>Added By</th><th>Actions</th></tr></thead>
+          <tbody id="manageBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="blocklistWrap" style="display:none;">
+      <div class="block-alert">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+        Blocked pages are excluded from all future scrapes. The scraper will never add them back automatically.
+      </div>
+      <div class="tbl-card">
+        <table>
+          <thead><tr><th>Account</th><th>Reason</th><th>Blocked By</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody id="blocklistBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+</div><!-- /appShell -->
+
+<!-- NOTE / DETAIL MODAL -->
+<div class="modal-bd" id="noteModalBd" onclick="if(event.target===this)closeNoteModal()">
+  <div class="modal">
+    <button class="modal-x" onclick="closeNoteModal()">✕</button>
+    <div class="modal-title" id="nm-title"></div>
+    <div class="modal-sub" id="nm-sub"></div>
+    <div class="m-grid" id="nm-grid"></div>
+    <div class="modal-sec">
+      <div class="modal-sec-lbl">Update Status</div>
+      <select class="status-sel" id="nm-status" onchange="updateStatusModal()">
+        <option value="new">New</option>
+        <option value="pending">Pending Reply</option>
+        <option value="contacted">Contacted</option>
+        <option value="replied">Replied / Deal</option>
+      </select>
+    </div>
+    <div class="modal-sec">
+      <div class="modal-sec-lbl">Add Note</div>
+      <textarea id="nm-note" placeholder="e.g. Sent DM on 30 Mar, quoted £50 per post…" rows="3"></textarea>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+        <button class="btn-s prim" onclick="saveNote()" style="padding:7px 18px;">Save Note</button>
+      </div>
+    </div>
+    <div id="nm-hist-sec" class="modal-sec" style="display:none;">
+      <div class="modal-sec-lbl">Note History</div>
+      <div class="note-hist" id="nm-hist"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CREATOR MODAL -->
+<div class="modal-bd" id="addModalBd" onclick="if(event.target===this)closeAddModal()">
+  <div class="modal wide">
+    <button class="modal-x" onclick="closeAddModal()">✕</button>
+    <div class="modal-title">Add Creator Manually</div>
+    <div class="modal-sub">This creator will appear in Discovery and be included in every daily scrape</div>
+    <div style="display:flex;flex-direction:column;gap:13px;">
+      <div class="form-group">
+        <label class="form-label">TikTok Handle <span class="form-req">*</span></label>
+        <input type="text" class="form-inp" id="af-handle" placeholder="@username">
+        <div class="form-hint">Must include @ and match the exact TikTok handle</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Niche <span class="form-req">*</span></label>
+          <select class="form-inp" id="af-niche">
+            <option value="">Select niche…</option>
+            <option value="Cars & Supercars">🚗 Cars & Supercars</option>
+            <option value="JDM / Tuner">🏎️ JDM / Tuner</option>
+            <option value="Trucks & Off-Road">🛻 Trucks & Off-Road</option>
+            <option value="Motorcycles">🏍️ Motorcycles</option>
+            <option value="Fitness & Gym">💪 Fitness & Gym</option>
+            <option value="Fashion & Style">👗 Fashion & Style</option>
+            <option value="Luxury Lifestyle">💎 Luxury Lifestyle</option>
+            <option value="Travel">✈️ Travel</option>
+            <option value="Food & Cooking">🍔 Food & Cooking</option>
+            <option value="Gaming">🎮 Gaming</option>
+            <option value="Music / Artists">🎵 Music / Artists</option>
+            <option value="Comedy">😂 Comedy</option>
+            <option value="Dance">💃 Dance</option>
+            <option value="Sports">⚽ Sports</option>
+            <option value="Art & Design">🎨 Art & Design</option>
+            <option value="Video Edits">✂️ Video Edits</option>
+            <option value="Photography">📸 Photography</option>
+            <option value="Anime">🌸 Anime</option>
+            <option value="Finance & Crypto">📈 Finance & Crypto</option>
+            <option value="Motivation">🔥 Motivation</option>
+            <option value="Pets & Animals">🐾 Pets & Animals</option>
+            <option value="Nature">🌿 Nature</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input type="text" class="form-inp" id="af-location" placeholder="e.g. United Kingdom">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Followers (approx)</label>
+          <input type="number" class="form-inp" id="af-followers" placeholder="e.g. 45000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email (if known)</label>
+          <input type="text" class="form-inp" id="af-email" placeholder="email@example.com">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Bio / Notes</label>
+        <textarea class="form-inp" id="af-bio" rows="2" placeholder="Paste their bio or add context about this page…" style="min-height:60px;resize:vertical;"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Why are you adding this page?</label>
+        <input type="text" class="form-inp" id="af-reason" placeholder="e.g. Spotted on FYP, great car edit quality">
+      </div>
+      <div class="modal-footer">
+        <button class="btn-s" onclick="closeAddModal()" style="padding:9px 20px;">Cancel</button>
+        <button class="btn-s prim" onclick="submitAdd()" style="padding:9px 24px;">Add Creator</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-bd" id="editModalBd" onclick="if(event.target===this)closeEditModal()">
+  <div class="modal wide">
+    <button class="modal-x" onclick="closeEditModal()">✕</button>
+    <div class="modal-title">Edit Page</div>
+    <div class="modal-sub" id="em-sub"></div>
+    <div style="display:flex;flex-direction:column;gap:13px;">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Niche</label>
+          <select class="form-inp" id="ef-niche">
+            <option value="Cars & Supercars">🚗 Cars & Supercars</option>
+            <option value="JDM / Tuner">🏎️ JDM / Tuner</option>
+            <option value="Trucks & Off-Road">🛻 Trucks & Off-Road</option>
+            <option value="Motorcycles">🏍️ Motorcycles</option>
+            <option value="Fitness & Gym">💪 Fitness & Gym</option>
+            <option value="Fashion & Style">👗 Fashion & Style</option>
+            <option value="Luxury Lifestyle">💎 Luxury Lifestyle</option>
+            <option value="Travel">✈️ Travel</option>
+            <option value="Food & Cooking">🍔 Food & Cooking</option>
+            <option value="Gaming">🎮 Gaming</option>
+            <option value="Music / Artists">🎵 Music / Artists</option>
+            <option value="Comedy">😂 Comedy</option>
+            <option value="Dance">💃 Dance</option>
+            <option value="Sports">⚽ Sports</option>
+            <option value="Art & Design">🎨 Art & Design</option>
+            <option value="Video Edits">✂️ Video Edits</option>
+            <option value="Photography">📸 Photography</option>
+            <option value="Anime">🌸 Anime</option>
+            <option value="Finance & Crypto">📈 Finance & Crypto</option>
+            <option value="Motivation">🔥 Motivation</option>
+            <option value="Pets & Animals">🐾 Pets & Animals</option>
+            <option value="Nature">🌿 Nature</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input type="text" class="form-inp" id="ef-location" placeholder="e.g. United Kingdom">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Override Email</label>
+        <input type="text" class="form-inp" id="ef-email" placeholder="email@example.com">
+        <div class="form-hint">Manually set email — will never be overwritten by a future scrape</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Bio</label>
+        <textarea class="form-inp" id="ef-bio" rows="2" style="min-height:60px;resize:vertical;"></textarea>
+      </div>
+      <div class="danger-zone">
+        <div class="dz-title">Danger Zone</div>
+        <div class="ag">
+          <button class="btn-s danger" onclick="openBlockFromEdit()">🚫 Block this page</button>
+          <button class="btn-s danger" onclick="openRemoveFromEdit()">🗑 Remove permanently</button>
+        </div>
+        <div class="dz-note">Block = hidden from all results forever but data kept. Remove = deleted entirely (scraper may re-add it — block if you want permanent exclusion).</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-s" onclick="closeEditModal()" style="padding:9px 20px;">Cancel</button>
+        <button class="btn-s prim" onclick="submitEdit()" style="padding:9px 24px;">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BLOCK / REMOVE MODAL -->
+<div class="modal-bd" id="confirmModalBd" onclick="if(event.target===this)closeConfirm()">
+  <div class="modal" style="width:440px;">
+    <button class="modal-x" onclick="closeConfirm()">✕</button>
+    <div class="modal-title" id="conf-title">Confirm</div>
+    <div style="font-size:13px;color:var(--mid);margin:10px 0 18px;" id="conf-body"></div>
+    <div class="form-group" id="conf-reason-wrap" style="margin-bottom:16px;">
+      <label class="form-label" id="conf-reason-lbl">Reason</label>
+      <select class="form-inp" id="conf-reason">
+        <option value="">Select a reason…</option>
+        <option value="Inactive account">Inactive account — stopped posting</option>
+        <option value="Didn't post the sound">Agreed but didn't post the sound</option>
+        <option value="Poor content quality">Poor content quality</option>
+        <option value="Price too high">Price too high — not worth it</option>
+        <option value="Rude or difficult">Rude or difficult to work with</option>
+        <option value="Wrong niche">Wrong niche — content doesn't fit</option>
+        <option value="Fake followers">Suspected fake followers / bot engagement</option>
+        <option value="Already signed elsewhere">Already signed with a competing label</option>
+        <option value="No response">No response after multiple attempts</option>
+        <option value="Account deleted or banned">Account deleted or banned</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    <div class="form-group" id="conf-other-wrap" style="display:none;margin-bottom:16px;">
+      <label class="form-label">Specify reason</label>
+      <input type="text" class="form-inp" id="conf-other" placeholder="Enter custom reason…">
+    </div>
+    <div class="modal-footer">
+      <button class="btn-s" onclick="closeConfirm()" style="padding:9px 20px;">Cancel</button>
+      <button class="btn-s danger" id="conf-action-btn" onclick="runConfirm()" style="padding:9px 24px;background:var(--red);color:white;border-color:var(--red);">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- SOUND MODAL -->
+<div class="modal-bd" id="soundModalBd" onclick="if(event.target===this)closeSoundModal()">
+  <div class="modal wide">
+    <button class="modal-x" onclick="closeSoundModal()">✕</button>
+    <div class="modal-title">Import from Sound URL</div>
+    <div class="modal-sub">Paste a TikTok sound page URL — the scraper finds all creators using it</div>
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="form-group">
+        <label class="form-label">TikTok Sound URL <span class="form-req">*</span></label>
+        <input type="text" class="form-inp" id="sf-url" placeholder="https://www.tiktok.com/music/…">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Auto-categorise niche</label>
+          <select class="form-inp" id="sf-niche">
+            <option value="auto">🤖 AI decides per creator</option>
+            <option value="Cars & Supercars">🚗 Cars & Supercars</option>
+            <option value="Fitness & Gym">💪 Fitness & Gym</option>
+            <option value="Fashion & Style">👗 Fashion & Style</option>
+            <option value="Music / Artists">🎵 Music / Artists</option>
+            <option value="Dance">💃 Dance</option>
+            <option value="Gaming">🎮 Gaming</option>
+            <option value="Luxury Lifestyle">💎 Luxury Lifestyle</option>
+            <option value="Video Edits">✂️ Video Edits</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Min views on sound video</label>
+          <select class="form-inp" id="sf-minviews">
+            <option value="1000">1,000+</option>
+            <option value="5000">5,000+</option>
+            <option value="10000" selected>10,000+</option>
+            <option value="50000">50,000+</option>
+            <option value="100000">100,000+</option>
+          </select>
+        </div>
+      </div>
+      <div class="info-box">
+        <div class="info-box-title">🤖 What happens when you import</div>
+        <div class="info-step"><span class="info-num">1</span><span>Scraper pulls every video using this sound (up to 500)</span></div>
+        <div class="info-step"><span class="info-num">2</span><span>Filters out videos below your minimum views threshold</span></div>
+        <div class="info-step"><span class="info-num">3</span><span>Pulls full profile, bio, follower count and avg views per creator</span></div>
+        <div class="info-step"><span class="info-num">4</span><span>AI reads bio + recent captions to assign the correct niche</span></div>
+        <div class="info-step"><span class="info-num">5</span><span>Extracts emails from bios, Linktrees and Beacons pages</span></div>
+        <div class="info-step"><span class="info-num">6</span><span>Adds all qualifying creators — blocked pages and duplicates skipped</span></div>
+      </div>
+      <div id="soundProgress" style="display:none;"></div>
+      <div class="modal-footer">
+        <button class="btn-s" onclick="closeSoundModal()" style="padding:9px 20px;">Cancel</button>
+        <button class="btn-s prim" id="soundSubmitBtn" onclick="runSoundImport()" style="padding:9px 24px;">Import Creators</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div class="lo" id="lo">
+  <div class="lo-spin"></div>
+  <div class="lo-msg" id="loMsg">Scraping TikTok…</div>
+  <div class="lo-sub" id="loSub">Initialising scraper</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STORAGE ──
+function ls(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+// ── AUTH ──
+let CU = null;
+function initAuth(){
+  const u = ls('nf_user', null);
+  if(u){ CU=u; enterApp(); }
+}
+function signInDemo(){
+  CU = {name:'Demo User', email:'demo@yourlabel.com', picture:null};
+  ss('nf_user', CU); enterApp();
+}
+function handleGoogleCredential(r){
+  const p = parseJwt(r.credential);
+  CU = {name:p.name, email:p.email, picture:p.picture};
+  ss('nf_user', CU); enterApp();
+}
+function parseJwt(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));}catch(e){return {};}}
+function enterApp(){
+  const ini = CU.name.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase();
+  document.getElementById('uName').textContent = CU.name.split(' ')[0];
+  document.getElementById('uDropName').textContent = CU.name;
+  document.getElementById('uDropEmail').textContent = CU.email;
+  document.getElementById('uAvIni').textContent = ini;
+  if(CU.picture){
+    document.getElementById('uAvImg').src=CU.picture;
+    document.getElementById('uAvImg').style.display='block';
+    document.getElementById('uAvIni').style.display='none';
+  }
+  const login = document.getElementById('loginScreen');
+  login.style.transition='opacity 0.3s'; login.style.opacity='0';
+  setTimeout(()=>login.classList.add('hidden'), 300);
+  const app = document.getElementById('appShell');
+  app.classList.add('visible'); app.style.opacity='0'; app.style.transition='opacity 0.3s';
+  setTimeout(()=>app.style.opacity='1', 50);
+  updateFavCount(); render(); renderTracker(); renderManage();
+}
+function signOut(){
+  closeUMenu(); ss('nf_user',null); CU=null;
+  const app=document.getElementById('appShell');
+  app.style.transition='opacity 0.25s'; app.style.opacity='0';
+  setTimeout(()=>{
+    app.classList.remove('visible'); app.style.opacity='1';
+    const l=document.getElementById('loginScreen');
+    l.classList.remove('hidden'); l.style.opacity='0';
+    setTimeout(()=>l.style.opacity='1',20);
+  },250);
+}
+function toggleUMenu(){
+  const p=document.getElementById('userPill'), d=document.getElementById('uDrop');
+  const o=d.classList.toggle('open'); p.classList.toggle('open',o);
+  if(o) setTimeout(()=>document.addEventListener('click',closeUMenuOut,{once:true}),10);
+}
+function closeUMenu(){document.getElementById('uDrop').classList.remove('open');document.getElementById('userPill').classList.remove('open');}
+function closeUMenuOut(e){if(!document.getElementById('userMenu').contains(e.target))closeUMenu();}
+
+// ── CORE DATA ──
+const SCRAPER_PAGES = [
+  {handle:'@turbo.edits',     bio:'Supercar content | turboedits@gmail.com',       niche:'Cars & Supercars', followers:284000,avgViews:420000,engagement:14.8,score:94,email:'turboedits@gmail.com',    status:'new',      today:true, viral:true, di:1, source:'scraper'},
+  {handle:'@jdm.culture_',    bio:'JDM obsessed | jdm.culture@proton.me',           niche:'JDM / Tuner',      followers:118000,avgViews:95000, engagement:8.1, score:82,email:'jdm.culture@proton.me', status:'new',      today:true, viral:false,di:2, source:'scraper'},
+  {handle:'@driftking.raw',   bio:'Drift & smoke daily 🔥',                         niche:'Cars & Supercars', followers:67000, avgViews:310000,engagement:22.3,score:91,email:null,                     status:'new',      today:true, viral:true, di:1, source:'scraper'},
+  {handle:'@gymrat.edits',    bio:'Fitness motivation | gymrat.promos@gmail.com',   niche:'Fitness & Gym',    followers:203000,avgViews:180000,engagement:9.4, score:87,email:'gymrat.promos@gmail.com',status:'pending',  today:false,viral:false,di:3, source:'scraper'},
+  {handle:'@hypecars99',      bio:'Exotic cars 🚗💨 hypecars99@gmail.com',          niche:'Cars & Supercars', followers:445000,avgViews:580000,engagement:12.9,score:96,email:'hypecars99@gmail.com',   status:'contacted',today:false,viral:true, di:1, source:'scraper'},
+  {handle:'@lowered.life',    bio:'Stance culture | loweredlife.biz@gmail.com',     niche:'JDM / Tuner',      followers:89000, avgViews:76000, engagement:8.6, score:79,email:'loweredlife.biz@gmail.com',status:'new', today:false,viral:false,di:4, source:'scraper'},
+  {handle:'@motovlogger_uk',  bio:'🏍 UK moto | motovlogger@outlook.com',          niche:'Motorcycles',      followers:54000, avgViews:48000, engagement:9.0, score:73,email:'motovlogger@outlook.com', status:'new',today:true, viral:false,di:2, source:'scraper'},
+  {handle:'@4x4.nation',      bio:'Off-road overlanding | 4x4nation@gmail.com',    niche:'Trucks & Off-Road',followers:175000,avgViews:210000,engagement:12.0,score:89,email:'4x4nation@gmail.com',    status:'pending',  today:false,viral:true, di:1, source:'scraper'},
+  {handle:'@streetwear.co',   bio:'UK streetwear 🇬🇧 | streetwear.co@icloud.com',  niche:'Fashion & Style',  followers:322000,avgViews:145000,engagement:4.5, score:71,email:'streetwear.co@icloud.com',status:'contacted',today:false,viral:false,di:5,source:'scraper'},
+  {handle:'@euro.car.hub',    bio:'European car culture | eurocarhub@gmail.com',    niche:'Cars & Supercars', followers:97000, avgViews:265000,engagement:17.4,score:92,email:'eurocarhub@gmail.com',   status:'new',      today:true, viral:true, di:1, source:'scraper'},
+  {handle:'@trap.music.edits',bio:'Music & mood edits 🎵 trap.edits@gmail.com',    niche:'Music / Artists',  followers:145000,avgViews:390000,engagement:19.2,score:93,email:'trap.edits@gmail.com',   status:'pending',  today:true, viral:true, di:1, source:'scraper'},
+  {handle:'@luxury.daily',    bio:'Luxury lifestyle | luxdaily.promo@gmail.com',    niche:'Luxury Lifestyle', followers:512000,avgViews:430000,engagement:8.4, score:88,email:'luxdaily.promo@gmail.com',status:'replied',  today:false,viral:false,di:2,source:'scraper'},
+  {handle:'@micro.car.page',  bio:'Small creator big clips | micro@gmail.com',      niche:'Cars & Supercars', followers:8200,  avgViews:22000, engagement:26.8,score:80,email:'micro@gmail.com',         status:'new',      today:true, viral:true, di:1, source:'scraper'},
+  {handle:'@tiny.jdm',        bio:'Tiny budget JDM builds | tinyjdm@gmail.com',    niche:'JDM / Tuner',      followers:12500, avgViews:18000, engagement:14.4,score:76,email:'tinyjdm@gmail.com',       status:'new',      today:true, viral:false,di:3,source:'scraper'},
+  {handle:'@nano.fitness',    bio:'Micro fitness | nanofitness@gmail.com',          niche:'Fitness & Gym',    followers:6800,  avgViews:14000, engagement:20.5,score:77,email:'nanofitness@gmail.com',   status:'new',      today:true, viral:false,di:2,source:'scraper'},
+  {handle:'@small.moto.uk',   bio:'🏍 Micro moto | smallmoto@outlook.com',         niche:'Motorcycles',      followers:9300,  avgViews:11000, engagement:11.8,score:70,email:'smallmoto@outlook.com',   status:'pending',  today:false,viral:false,di:4,source:'scraper'},
+  {handle:'@petite.edits',    bio:'Low follower high views | petiteedits@gmail.com',niche:'Video Edits',      followers:15000, avgViews:95000, engagement:31.2,score:90,email:'petiteedits@gmail.com',   status:'new',      today:true, viral:true, di:1, source:'scraper'},
+  {handle:'@gaming.clips.uk', bio:'UK gaming highlights | gamingclipsuk@gmail.com', niche:'Gaming',           followers:38000, avgViews:55000, engagement:14.5,score:83,email:'gamingclipsuk@gmail.com', status:'contacted',today:false,viral:false,di:2,source:'scraper'},
+  {handle:'@anime.wav',       bio:'Anime edits + music 🎵 | animewav@gmail.com',   niche:'Anime',            followers:22000, avgViews:88000, engagement:24.0,score:88,email:'animewav@gmail.com',       status:'new',      today:true, viral:true, di:1, source:'scraper'},
+  {handle:'@crypto.cuts',     bio:'Finance & crypto edits | cryptocuts@gmail.com',  niche:'Finance & Crypto', followers:71000, avgViews:120000,engagement:16.9,score:85,email:'cryptocuts@gmail.com',    status:'pending',  today:false,viral:false,di:2,source:'scraper'},
+];
+
+// ── PERSISTENT STORES ──
+let MANUAL   = ls('nf_manual', []);
+let BLOCKLIST= ls('nf_blocklist', []);
+let NOTES    = ls('nf_notes', {});
+let STATUSES = ls('nf_statuses', {});
+let DATES    = ls('nf_dates', {});
+let FAVS     = ls('nf_favs', []);
+let OVERRIDES= ls('nf_overrides', {});
+let REMOVED  = ls('nf_removed', []);
+
+function saveAll(){ss('nf_manual',MANUAL);ss('nf_blocklist',BLOCKLIST);ss('nf_notes',NOTES);ss('nf_statuses',STATUSES);ss('nf_dates',DATES);ss('nf_favs',FAVS);ss('nf_overrides',OVERRIDES);ss('nf_removed',REMOVED);}
+
+// Merge all pages, apply overrides, exclude blocked/removed
+function allPages(){
+  const blockSet = new Set(BLOCKLIST.map(b=>b.handle));
+  const removeSet = new Set(REMOVED);
+  const manualHandles = new Set(MANUAL.map(m=>m.handle));
+  let pages = [
+    ...SCRAPER_PAGES.filter(p=>!blockSet.has(p.handle)&&!removeSet.has(p.handle)),
+    ...MANUAL.filter(p=>!blockSet.has(p.handle)&&!removeSet.has(p.handle))
+  ];
+  // Apply status overrides
+  return pages.map(p=>{
+    const s = STATUSES[p.handle];
+    const ov = OVERRIDES[p.handle]||{};
+    return {...p, status:s||p.status, ...(ov.niche&&{niche:ov.niche}), ...(ov.email&&{email:ov.email}), ...(ov.location&&{location:ov.location}), ...(ov.bio&&{bio:ov.bio})};
+  });
+}
+
+// ── FILTER / SORT STATE ──
+const FSTEPS  = [10000,25000,50000,100000,250000,500000,Infinity];
+const FLABELS = ['10K','25K','50K','100K','250K','500K','No limit'];
+const ST = {niche:'all',fi:5,minV:10000,minE:5,emailOnly:true,notContact:true,viralOnly:false,activeOnly:true,chip:'all',search:'',sf:'score',sd:-1,page:1,pp:10};
+let trackerFilter='all', manageTab='all', editHandle=null, confirmCb=null, noteHandle=null;
+
+// ── WIRE SIDEBAR ──
+document.getElementById('nicheSelect').addEventListener('change',e=>{ST.niche=e.target.value;ST.page=1;render();});
+document.getElementById('minViews').addEventListener('change',e=>{ST.minV=+e.target.value;ST.page=1;render();});
+document.getElementById('minEng').addEventListener('change',e=>{ST.minE=+e.target.value;ST.page=1;render();});
+document.getElementById('searchInp').addEventListener('input',e=>{ST.search=e.target.value.toLowerCase().trim();ST.page=1;render();});
+document.getElementById('followerSlider').addEventListener('input',e=>{ST.fi=+e.target.value;document.getElementById('followerVal').textContent=FLABELS[ST.fi];render();});
+function tog(id){const el=document.getElementById(id);const on=el.classList.toggle('on');if(id==='sw-email')ST.emailOnly=on;if(id==='sw-contact')ST.notContact=on;if(id==='sw-viral')ST.viralOnly=on;if(id==='sw-active')ST.activeOnly=on;ST.page=1;render();}
+function setChip(el){document.querySelectorAll('#page-discovery .chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');ST.chip=el.dataset.chip;ST.page=1;render();}
+function srt(f){if(ST.sf===f)ST.sd*=-1;else{ST.sf=f;ST.sd=-1;}render();}
+
+// ── NAV ──
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  el.classList.add('active');
+  closeUMenu();
+  if(id==='favourites')renderFavs();
+  if(id==='tracker')renderTracker();
+  if(id==='manage'){setManageTab(document.querySelector('.mtab[data-ms="'+manageTab+'"]')||document.querySelector('.mtab'));renderManage();}
+}
+
+// ── HELPERS ──
+function fmt(n){if(!isFinite(n))return '∞';if(n>=1000000)return(n/1000000).toFixed(1)+'M';if(n>=1000)return(n/1000).toFixed(0)+'K';return String(n);}
+const AVC=['av0','av1','av2','av3','av4','av5','av6','av7'];
+function avc(i){return AVC[i%AVC.length];}
+function ini(h){return h.replace('@','').substring(0,2).toUpperCase();}
+function scC(s){return s>=88?'f-hi':s>=75?'f-mi':'f-lo';}
+function sbadge(s){const m={new:'s-new',pending:'s-pending',contacted:'s-contacted',replied:'s-replied'};const l={new:'New',pending:'Pending',contacted:'Contacted',replied:'Replied ✓'};return `<span class="sbadge ${m[s]||'s-new'}">${l[s]||s}</span>`;}
+function fmtDate(iso){if(!iso)return '—';return new Date(iso).toLocaleDateString('en-GB',{day:'numeric',month:'short'});}
+function updateFavCount(){document.getElementById('favCount').textContent=FAVS.length;}
+function isFav(h){return FAVS.includes(h);}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+
+// ── FILTER ──
+function getFiltered(){
+  const maxF=FSTEPS[ST.fi];
+  return allPages().filter(r=>{
+    if(ST.niche!=='all'&&r.niche!==ST.niche)return false;
+    if(r.followers>maxF)return false;
+    if(r.avgViews<ST.minV)return false;
+    if(r.engagement<ST.minE)return false;
+    if(ST.emailOnly&&!r.email)return false;
+    if(ST.notContact&&r.status==='contacted')return false;
+    if(ST.viralOnly&&!r.viral)return false;
+    if(ST.activeOnly&&r.di>4)return false;
+    if(ST.chip==='today'&&!r.today)return false;
+    if(ST.chip==='viral'&&!r.viral)return false;
+    if(ST.chip==='hasemail'&&!r.email)return false;
+    if(ST.chip==='pending'&&r.status!=='pending')return false;
+    if(ST.chip==='contacted'&&r.status!=='contacted')return false;
+    if(ST.search&&!r.handle.includes(ST.search)&&!r.niche.toLowerCase().includes(ST.search)&&!(r.email||'').includes(ST.search))return false;
+    return true;
+  }).sort((a,b)=>{const av=a[ST.sf],bv=b[ST.sf];return(typeof av==='number'?(av-bv):String(av).localeCompare(String(bv)))*ST.sd;});
+}
+
+// ── RENDER DISCOVERY ──
+function render(){
+  const filtered=getFiltered();
+  const we=filtered.filter(r=>r.email).length;
+  const nc=filtered.filter(r=>r.status!=='contacted'&&r.status!=='replied').length;
+  const ae=filtered.length?(filtered.reduce((a,r)=>a+r.engagement,0)/filtered.length).toFixed(1):0;
+  document.getElementById('st-pages').textContent=filtered.length;
+  document.getElementById('st-pages-d').textContent='Matching current filters';
+  document.getElementById('st-emails').textContent=we;
+  document.getElementById('st-emails-d').textContent=filtered.length?Math.round(we/filtered.length*100)+'% extraction rate':'—';
+  document.getElementById('st-new').textContent=nc;
+  document.getElementById('st-eng').textContent=ae+'%';
+  document.getElementById('liveCount').textContent=allPages().length;
+
+  const total=filtered.length;
+  const totalPg=Math.max(1,Math.ceil(total/ST.pp));
+  if(ST.page>totalPg)ST.page=totalPg;
+  const start=(ST.page-1)*ST.pp;
+  const slice=filtered.slice(start,start+ST.pp);
+
+  document.getElementById('resLine').innerHTML=`Showing <strong>${total}</strong> page${total!==1?'s':''} · ${allPages().length} total in database`;
+
+  const tbody=document.getElementById('tbody');
+  if(!slice.length){
+    tbody.innerHTML=`<tr><td colspan="9"><div class="empty"><p>No pages match your filters</p><span>Try adjusting the sidebar filters</span></div></td></tr>`;
+    document.getElementById('pagInfo').textContent='';document.getElementById('pagBtns').innerHTML='';return;
+  }
+
+  tbody.innerHTML=slice.map((r,i)=>{
+    const gi=start+i; const fw=Math.round(r.score/100*44);
+    const hn=NOTES[r.handle]&&NOTES[r.handle].length>0;
+    const starred=isFav(r.handle);
+    return `<tr>
+      <td><div class="acc-cell">
+        <button class="star-btn${starred?' starred':''}" onclick="toggleStar('${r.handle}',this)">${starred?'⭐':'☆'}</button>
+        <div class="av ${avc(gi)}">${ini(r.handle)}</div>
+        <div>
+          <div class="h-name">${r.handle}${r.viral?'<span class="viral-tag">VIRAL</span>':''}${hn?'<span class="note-dot"></span>':''}</div>
+          <div class="bio-cl">${r.bio||''}</div>
+        </div>
+      </div></td>
+      <td><span class="niche-pill">${r.niche}</span></td>
+      <td><span class="mono">${fmt(r.followers)}</span></td>
+      <td><span class="mono">${fmt(r.avgViews)}</span></td>
+      <td><span class="mono">${r.engagement}%</span></td>
+      <td><div class="sc-cell"><div class="sc-track"><div class="sc-fill ${scC(r.score)}" style="width:${fw}px"></div></div><span class="sc-num">${r.score}</span></div></td>
+      <td>${r.email?`<span class="email-pill">✉ ${r.email}</span>`:`<span class="no-email">Not found</span>`}</td>
+      <td>${sbadge(r.status)}</td>
+      <td><div class="ag">
+        <button class="btn-s note" onclick="openNote('${r.handle}')">📝${hn?` (${NOTES[r.handle].length})`:'Note'}</button>
+        <button class="btn-s edit" onclick="openEdit('${r.handle}')">✏ Edit</button>
+        ${r.status!=='contacted'&&r.status!=='replied'?`<button class="btn-s prim" onclick="quickMark('${r.handle}','contacted')">✓</button>`:''}
+      </div></td>
+    </tr>`;
+  }).join('');
+
+  // pagination
+  document.getElementById('pagInfo').textContent=`${start+1}–${Math.min(start+ST.pp,total)} of ${total}`;
+  const pb=document.getElementById('pagBtns'); pb.innerHTML='';
+  const pages=[];
+  if(totalPg<=7){for(let i=1;i<=totalPg;i++)pages.push(i);}
+  else{pages.push(1);if(ST.page>3)pages.push('…');for(let i=Math.max(2,ST.page-1);i<=Math.min(totalPg-1,ST.page+1);i++)pages.push(i);if(ST.page<totalPg-2)pages.push('…');pages.push(totalPg);}
+  pages.forEach(p=>{const b=document.createElement('button');b.className='pag-btn'+(p===ST.page?' active':'');b.textContent=p;if(p!=='…')b.onclick=()=>{ST.page=p;render();};else b.style.cursor='default';pb.appendChild(b);});
+}
+
+// ── STAR ──
+function toggleStar(h,btn){
+  const i=FAVS.indexOf(h);
+  if(i>=0)FAVS.splice(i,1); else FAVS.push(h);
+  ss('nf_favs',FAVS); updateFavCount();
+  const s=isFav(h);
+  btn.textContent=s?'⭐':'☆'; btn.classList.toggle('starred',s);
+  showToast(s?'Added to favourites ⭐':'Removed from favourites');
+}
+
+// ── QUICK MARK ──
+function quickMark(h,status){
+  STATUSES[h]=status; DATES[h]=new Date().toISOString();
+  ss('nf_statuses',STATUSES); ss('nf_dates',DATES);
+  showToast('Marked as contacted ✓'); render(); renderTracker();
+}
+
+// ── NOTE MODAL ──
+function openNote(handle){
+  noteHandle=handle;
+  const r=allPages().find(p=>p.handle===handle);
+  if(!r)return;
+  document.getElementById('nm-title').textContent=r.handle;
+  document.getElementById('nm-sub').textContent=r.niche+' · '+fmt(r.followers)+' followers · '+r.engagement+'% eng';
+  document.getElementById('nm-grid').innerHTML=[
+    ['Avg Views',fmt(r.avgViews)],['Score',r.score+' / 100'],
+    ['Email',r.email||'—'],['Bio',r.bio||'—'],
+    ['TikTok',`<a href="https://tiktok.com/${r.handle}" target="_blank">Open Profile ↗</a>`],
+  ].map(([k,v])=>`<div class="m-row"><span class="m-key">${k}</span><span class="m-val">${v}</span></div>`).join('');
+  document.getElementById('nm-status').value=r.status;
+  document.getElementById('nm-note').value='';
+  renderNoteHist(handle);
+  document.getElementById('noteModalBd').classList.add('open');
+}
+function closeNoteModal(){document.getElementById('noteModalBd').classList.remove('open');noteHandle=null;}
+function renderNoteHist(h){
+  const notes=NOTES[h]||[];
+  const sec=document.getElementById('nm-hist-sec');
+  sec.style.display=notes.length?'block':'none';
+  document.getElementById('nm-hist').innerHTML=notes.map(n=>`
+    <div class="note-item">
+      <div class="note-txt">${n.text}</div>
+      <div class="note-meta">
+        <span>${n.by||'Unknown'} · ${n.date}</span>
+        <button class="note-del" onclick="delNote('${h}',${n.id})">Delete</button>
+      </div>
+    </div>`).join('');
+}
+function saveNote(){
+  const text=document.getElementById('nm-note').value.trim();
+  if(!text){showToast('Enter a note first');return;}
+  if(!NOTES[noteHandle])NOTES[noteHandle]=[];
+  NOTES[noteHandle].unshift({id:Date.now(),text,date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),by:CU?CU.name:'Unknown'});
+  ss('nf_notes',NOTES);
+  document.getElementById('nm-note').value='';
+  renderNoteHist(noteHandle);
+  showToast('Note saved ✓'); render(); renderTracker();
+}
+function delNote(h,id){
+  if(!NOTES[h])return;
+  NOTES[h]=NOTES[h].filter(n=>n.id!==id);
+  ss('nf_notes',NOTES); renderNoteHist(h); render(); renderTracker();
+}
+function updateStatusModal(){
+  const status=document.getElementById('nm-status').value;
+  STATUSES[noteHandle]=status; DATES[noteHandle]=new Date().toISOString();
+  ss('nf_statuses',STATUSES); ss('nf_dates',DATES);
+  showToast('Status updated ✓'); render(); renderTracker();
+}
+
+// ── EDIT MODAL ──
+function openEdit(handle){
+  editHandle=handle;
+  const r=allPages().find(p=>p.handle===handle);
+  if(!r){showToast('Page not found');return;}
+  document.getElementById('em-sub').textContent=handle;
+  document.getElementById('ef-niche').value=r.niche;
+  document.getElementById('ef-email').value=r.email||'';
+  document.getElementById('ef-bio').value=r.bio||'';
+  document.getElementById('ef-location').value=r.location||'';
+  document.getElementById('editModalBd').classList.add('open');
+}
+function closeEditModal(){document.getElementById('editModalBd').classList.remove('open');editHandle=null;}
+function submitEdit(){
+  if(!editHandle)return;
+  if(!OVERRIDES[editHandle])OVERRIDES[editHandle]={};
+  OVERRIDES[editHandle].niche    = document.getElementById('ef-niche').value;
+  OVERRIDES[editHandle].email    = document.getElementById('ef-email').value.trim()||null;
+  OVERRIDES[editHandle].bio      = document.getElementById('ef-bio').value.trim()||null;
+  OVERRIDES[editHandle].location = document.getElementById('ef-location').value.trim()||null;
+  ss('nf_overrides',OVERRIDES);
+  // Also update in MANUAL if it's a manual page
+  const mi=MANUAL.findIndex(p=>p.handle===editHandle);
+  if(mi>=0){Object.assign(MANUAL[mi], OVERRIDES[editHandle]); ss('nf_manual',MANUAL);}
+  closeEditModal();
+  showToast(`${editHandle} updated ✓`);
+  render(); renderManage();
+}
+function openBlockFromEdit(){const h=editHandle; closeEditModal(); openConfirm('block',h);}
+function openRemoveFromEdit(){const h=editHandle; closeEditModal(); openConfirm('remove',h);}
+
+// ── CONFIRM MODAL ──
+// Show/hide "Other" text field
+document.getElementById('conf-reason').addEventListener('change',function(){
+  document.getElementById('conf-other-wrap').style.display=this.value==='Other'?'block':'none';
+});
+function openConfirm(type,handle){
+  confirmCb = {type,handle};
+  if(type==='block'){
+    document.getElementById('conf-title').textContent=`Block ${handle}?`;
+    document.getElementById('conf-body').textContent='This page will be permanently excluded from all scrapes and hidden from results. You can unblock it at any time from Manage Pages → Blocklist.';
+    document.getElementById('conf-reason-wrap').style.display='block';
+    document.getElementById('conf-reason-lbl').textContent='Reason for blocking';
+    document.getElementById('conf-action-btn').textContent='🚫 Block Page';
+  } else {
+    document.getElementById('conf-title').textContent=`Remove ${handle}?`;
+    document.getElementById('conf-body').textContent='This removes the page and all its notes and history. If you want to prevent the scraper adding it back, use Block instead.';
+    document.getElementById('conf-reason-wrap').style.display='block';
+    document.getElementById('conf-reason-lbl').textContent='Reason for removing';
+    document.getElementById('conf-action-btn').textContent='🗑 Remove Page';
+  }
+  document.getElementById('conf-reason').value='';
+  document.getElementById('conf-other-wrap').style.display='none';
+  document.getElementById('confirmModalBd').classList.add('open');
+}
+function runConfirm(){
+  if(!confirmCb)return;
+  const {type,handle}=confirmCb;
+  let reason=document.getElementById('conf-reason').value;
+  if(reason==='Other') reason=document.getElementById('conf-other').value.trim()||'Other';
+  if(!reason){showToast('Please select a reason');return;}
+
+  if(type==='block'){
+    const r=allPages().find(p=>p.handle===handle);
+    BLOCKLIST.push({handle,niche:r?r.niche:'Unknown',reason,blockedBy:CU?CU.name:'Unknown',date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})});
+    MANUAL=MANUAL.filter(p=>p.handle!==handle);
+    ss('nf_blocklist',BLOCKLIST); ss('nf_manual',MANUAL);
+    showToast(`${handle} blocked — excluded from all future scrapes`);
+  } else {
+    REMOVED.push(handle);
+    MANUAL=MANUAL.filter(p=>p.handle!==handle);
+    delete NOTES[handle]; delete STATUSES[handle]; delete DATES[handle]; delete OVERRIDES[handle];
+    const fi=FAVS.indexOf(handle); if(fi>=0)FAVS.splice(fi,1);
+    ss('nf_removed',REMOVED); ss('nf_manual',MANUAL); ss('nf_notes',NOTES); ss('nf_statuses',STATUSES); ss('nf_dates',DATES); ss('nf_overrides',OVERRIDES); ss('nf_favs',FAVS);
+    updateFavCount();
+    showToast(`${handle} removed`);
+  }
+  closeConfirm(); render(); renderManage(); renderTracker();
+}
+function closeConfirm(){document.getElementById('confirmModalBd').classList.remove('open');confirmCb=null;}
+
+// ── ADD MODAL ──
+function openAddModal(){
+  ['af-handle','af-email','af-bio','af-reason','af-location'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('af-niche').value='';
+  document.getElementById('af-followers').value='';
+  document.getElementById('addModalBd').classList.add('open');
+}
+function closeAddModal(){document.getElementById('addModalBd').classList.remove('open');}
+function submitAdd(){
+  let handle=document.getElementById('af-handle').value.trim();
+  const niche=document.getElementById('af-niche').value;
+  if(!handle){showToast('Handle is required');return;}
+  if(!niche){showToast('Niche is required');return;}
+  if(!handle.startsWith('@'))handle='@'+handle;
+  const all=allPages();
+  if(all.find(p=>p.handle===handle)){showToast('This page is already in your database');return;}
+  if(BLOCKLIST.find(b=>b.handle===handle)){showToast('This page is on your blocklist — unblock it first');return;}
+  MANUAL.push({
+    handle, niche,
+    email:document.getElementById('af-email').value.trim()||null,
+    bio:document.getElementById('af-bio').value.trim()||'',
+    location:document.getElementById('af-location').value.trim()||null,
+    followers:parseInt(document.getElementById('af-followers').value)||0,
+    avgViews:0, engagement:0, score:0,
+    status:'new', today:true, viral:false, di:0,
+    source:'manual', addedBy:CU?CU.name:'Unknown', addedAt:new Date().toISOString()
+  });
+  ss('nf_manual',MANUAL);
+  closeAddModal();
+  showToast(`${handle} added ✓`);
+  render(); renderManage();
+}
+
+// ── MANAGE TABLE ──
+function setManageTab(el){
+  if(!el)return;
+  document.querySelectorAll('.mtab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  manageTab=el.dataset.ms||'all';
+  renderManage();
+}
+function renderManage(){
+  const blkCount=BLOCKLIST.length;
+  document.getElementById('blkCount').textContent=blkCount;
+
+  if(manageTab==='blocklist'){
+    document.getElementById('manageTableWrap').style.display='none';
+    document.getElementById('blocklistWrap').style.display='block';
+    renderBlocklist(); return;
+  }
+  document.getElementById('manageTableWrap').style.display='block';
+  document.getElementById('blocklistWrap').style.display='none';
+
+  const q=(document.getElementById('manageSearch')||{}).value||'';
+  const sq=q.toLowerCase().trim();
+  let pages=allPages();
+  if(manageTab==='manual')pages=pages.filter(p=>p.source==='manual');
+  if(manageTab==='sound') pages=pages.filter(p=>p.source==='sound');
+  if(sq)pages=pages.filter(p=>p.handle.includes(sq)||p.niche.toLowerCase().includes(sq)||(p.location||'').toLowerCase().includes(sq));
+
+  const tbody=document.getElementById('manageBody');
+  if(!pages.length){
+    tbody.innerHTML=`<tr><td colspan="8"><div class="empty"><p>No pages here</p><span>Try a different tab or add pages manually</span></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML=pages.map((r,i)=>{
+    const srcBadge=r.source==='manual'?`<span class="src-badge src-m">✋ Manual</span>`:r.source==='sound'?`<span class="src-badge src-snd">🎵 Sound</span>`:`<span class="src-badge src-s">🤖 Scraper</span>`;
+    const loc=r.location?`<span class="loc-txt">📍 ${r.location}</span>`:`<span style="font-size:12px;color:var(--light);font-style:italic;">—</span>`;
+    return `<tr>
+      <td><div class="acc-cell"><div class="av ${avc(i)}">${ini(r.handle)}</div>
+        <div><div class="h-name">${r.handle}</div><div class="bio-cl">${r.bio||''}</div></div>
+      </div></td>
+      <td><span class="niche-pill">${r.niche}</span></td>
+      <td>${loc}</td>
+      <td><span class="mono">${fmt(r.followers)}</span></td>
+      <td>${r.email?`<span class="email-pill">✉ ${r.email}</span>`:`<span class="no-email">—</span>`}</td>
+      <td>${srcBadge}</td>
+      <td style="font-size:12px;color:var(--mid);">${r.addedBy||'Scraper'}</td>
+      <td><div class="ag">
+        <button class="btn-s edit" onclick="openEdit('${r.handle}')">✏ Edit</button>
+        <button class="btn-s danger" onclick="openConfirm('block','${r.handle}')">🚫 Block</button>
+        <button class="btn-s danger" onclick="openConfirm('remove','${r.handle}')">🗑 Remove</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderBlocklist(){
+  const tbody=document.getElementById('blocklistBody');
+  if(!BLOCKLIST.length){
+    tbody.innerHTML=`<tr><td colspan="5"><div class="empty"><p>No blocked pages</p><span>Pages you block will appear here permanently excluded from scrapes</span></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML=BLOCKLIST.map((b,i)=>`<tr>
+    <td><div class="acc-cell"><div class="av ${avc(i)}">${ini(b.handle)}</div><div class="h-name">${b.handle}</div></div></td>
+    <td style="font-size:13px;color:var(--mid);max-width:200px;">${b.reason}</td>
+    <td style="font-size:12px;color:var(--mid);">${b.blockedBy}</td>
+    <td style="font-family:'Geist Mono',monospace;font-size:12px;color:var(--mid);">${b.date}</td>
+    <td><button class="btn-s" onclick="unblock('${b.handle}')">↩ Unblock</button></td>
+  </tr>`).join('');
+}
+function unblock(h){
+  BLOCKLIST=BLOCKLIST.filter(b=>b.handle!==h);
+  REMOVED=REMOVED.filter(r=>r!==h);
+  ss('nf_blocklist',BLOCKLIST); ss('nf_removed',REMOVED);
+  showToast(`${h} unblocked`);
+  renderManage(); render();
+}
+
+// ── FAVOURITES ──
+function renderFavs(){
+  const favs=allPages().filter(r=>isFav(r.handle));
+  const grid=document.getElementById('favGrid');
+  const empty=document.getElementById('favEmpty');
+  if(!favs.length){grid.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  grid.innerHTML=favs.map((r,i)=>{
+    const notes=NOTES[r.handle]||[]; const latest=notes[0];
+    return `<div class="fav-card" onclick="openNote('${r.handle}')">
+      <div class="fav-hd">
+        <div class="av ${avc(i)}" style="width:40px;height:40px;font-size:13px;">${ini(r.handle)}</div>
+        <div class="fav-info"><div class="fav-handle">${r.handle}${r.viral?'<span class="viral-tag" style="margin-left:5px;">VIRAL</span>':''}</div><div class="fav-niche">${r.niche}</div></div>
+        <button class="star-btn starred" style="font-size:17px;" onclick="event.stopPropagation();toggleStar('${r.handle}',this);renderFavs();">⭐</button>
+      </div>
+      <div class="fav-stats">
+        <div class="fav-stat"><div class="fav-stat-val">${fmt(r.followers)}</div><div class="fav-stat-lbl">Followers</div></div>
+        <div class="fav-stat"><div class="fav-stat-val">${fmt(r.avgViews)}</div><div class="fav-stat-lbl">Avg Views</div></div>
+        <div class="fav-stat"><div class="fav-stat-val">${r.engagement}%</div><div class="fav-stat-lbl">Eng</div></div>
+      </div>
+      ${r.email?`<div class="fav-email">✉ ${r.email}</div>`:'<div class="fav-email" style="color:var(--light);">No email found</div>'}
+      ${latest?`<div class="fav-note">"${latest.text.substring(0,80)}${latest.text.length>80?'…':''}"</div>`:''}
+      <div class="fav-ft">${sbadge(r.status)}<div class="ag"><button class="btn-s note" onclick="event.stopPropagation();openNote('${r.handle}')">📝 ${notes.length?notes.length+' note'+(notes.length>1?'s':''):'Add note'}</button><button class="btn-s edit" onclick="event.stopPropagation();openEdit('${r.handle}')">✏ Edit</button></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ── TRACKER ──
+function setTrackerFilter(el){
+  document.querySelectorAll('#trackerChips .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active'); trackerFilter=el.dataset.tf; renderTracker();
+}
+function renderTracker(){
+  const all=allPages();
+  const counts={contacted:0,pending:0,replied:0,new:0};
+  all.forEach(r=>{if(counts[r.status]!==undefined)counts[r.status]++;else counts.new++;});
+  document.getElementById('tr-total').textContent=all.length;
+  document.getElementById('tr-contacted').textContent=counts.contacted;
+  document.getElementById('tr-pending').textContent=counts.pending;
+  document.getElementById('tr-replied').textContent=counts.replied;
+  document.getElementById('tr-new').textContent=counts.new;
+  let data=all;
+  if(trackerFilter==='contacted')data=all.filter(r=>r.status==='contacted');
+  else if(trackerFilter==='pending')data=all.filter(r=>r.status==='pending');
+  else if(trackerFilter==='replied')data=all.filter(r=>r.status==='replied');
+  else if(trackerFilter==='new')data=all.filter(r=>r.status==='new');
+  else if(trackerFilter==='hasnote')data=all.filter(r=>NOTES[r.handle]&&NOTES[r.handle].length>0);
+  const tbody=document.getElementById('trackerBody');
+  if(!data.length){tbody.innerHTML=`<tr><td colspan="8"><div class="empty"><p>No pages here</p></div></td></tr>`;return;}
+  tbody.innerHTML=data.map((r,i)=>{
+    const notes=NOTES[r.handle]||[]; const latest=notes[0];
+    return `<tr>
+      <td><div class="acc-cell"><div class="av ${avc(i)}">${ini(r.handle)}</div>
+        <div><div class="h-name">${r.handle}${isFav(r.handle)?'<span style="font-size:12px;margin-left:4px;">⭐</span>':''}</div>
+        <div class="bio-cl">${r.bio||''}</div></div></div></td>
+      <td><span class="niche-pill">${r.niche}</span></td>
+      <td>${r.email?`<span class="email-pill" style="font-size:11px;">✉ ${r.email}</span>`:`<span class="no-email">—</span>`}</td>
+      <td>${sbadge(r.status)}</td>
+      <td>${latest?`<div class="note-text" title="${latest.text}">${latest.text.substring(0,45)}${latest.text.length>45?'…':''}</div>`:`<span class="no-note">No notes</span>`}</td>
+      <td style="font-size:12px;color:var(--mid);">${latest?latest.by:'—'}</td>
+      <td style="font-family:'Geist Mono',monospace;font-size:12px;color:var(--mid);">${fmtDate(DATES[r.handle])}</td>
+      <td><div class="ag">
+        <button class="btn-s note" onclick="openNote('${r.handle}')">📝 Manage</button>
+        ${r.status==='pending'?`<button class="btn-s prim" onclick="quickMark('${r.handle}','replied')">✓ Replied</button>`:''}
+        ${r.status==='new'?`<button class="btn-s prim" onclick="quickMark('${r.handle}','contacted')">Mark Sent</button>`:''}
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── EXPORT ──
+function exportCSV(){
+  const filtered=getFiltered();
+  const headers=['Handle','Niche','Location','Followers','Avg Views','Eng%','Score','Email','Status','Latest Note','Note By','Last Updated'];
+  const rows=filtered.map(r=>{const n=(NOTES[r.handle]||[])[0];return[r.handle,r.niche,r.location||'',r.followers,r.avgViews,r.engagement,r.score,r.email||'',r.status,n?n.text:'',n?n.by:'',fmtDate(DATES[r.handle])];});
+  const csv=[headers,...rows].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`nichefind_${new Date().toISOString().split('T')[0]}.csv`;a.click();
+  showToast(`Exported ${filtered.length} pages ✓`);
+}
+
+// ── SOUND IMPORT ──
+function openSoundModal(){
+  document.getElementById('sf-url').value='';
+  document.getElementById('sf-niche').value='auto';
+  document.getElementById('sf-minviews').value='10000';
+  document.getElementById('soundProgress').style.display='none';
+  document.getElementById('soundSubmitBtn').disabled=false;
+  document.getElementById('soundModalBd').classList.add('open');
+}
+function closeSoundModal(){document.getElementById('soundModalBd').classList.remove('open');}
+function runSoundImport(){
+  const url=document.getElementById('sf-url').value.trim();
+  if(!url||!url.includes('tiktok.com')){showToast('Enter a valid TikTok sound URL');return;}
+  document.getElementById('soundSubmitBtn').disabled=true;
+  const prog=document.getElementById('soundProgress');
+  prog.style.display='block';
+  const steps=['Fetching sound page…','Pulling videos using this sound…','Filtering by minimum views…','Scraping creator profiles…','Extracting emails…','AI categorising niches…','Checking duplicates & blocklist…','Saving to database…'];
+  let si=0;
+  function drawProg(){
+    prog.innerHTML=`<div class="imp-prog">`+steps.map((s,i)=>{
+      const cls=i<si?'imp-ok':i===si?'imp-run':'imp-wait';
+      const icon=i<si?'✓':i===si?'<div class="spinner"></div>':'○';
+      return `<div class="imp-step"><span class="imp-icon ${cls}">${icon}</span><span style="${i===si?'color:var(--text);font-weight:500;':''}">${s}</span></div>`;
+    }).join('')+`</div>`;
+  }
+  drawProg();
+  const iv=setInterval(()=>{
+    si++;
+    if(si>=steps.length){
+      clearInterval(iv);
+      const mock=[
+        {handle:'@sound.edit.uk',niche:'Video Edits',location:'United Kingdom',followers:18000,avgViews:92000,engagement:25.1,score:88,email:'soundedit@gmail.com',source:'sound'},
+        {handle:'@carclips.viral',niche:'Cars & Supercars',location:'United States',followers:34000,avgViews:380000,engagement:18.4,score:93,email:null,source:'sound'},
+        {handle:'@dancewave.uk',niche:'Dance',location:'United Kingdom',followers:9800,avgViews:44000,engagement:22.9,score:81,email:'dancewave@outlook.com',source:'sound'},
+        {handle:'@motionhaus',niche:'Video Edits',location:'Germany',followers:61000,avgViews:210000,engagement:14.2,score:87,email:'motionhaus@gmail.com',source:'sound'},
+        {handle:'@fitcheck.daily',niche:'Fashion & Style',location:'United Kingdom',followers:27000,avgViews:88000,engagement:16.6,score:84,email:null,source:'sound'},
+        {handle:'@luxe.cuts',niche:'Luxury Lifestyle',location:'UAE',followers:44000,avgViews:155000,engagement:11.8,score:82,email:'luxecuts@gmail.com',source:'sound'},
+      ];
+      const existing=new Set(allPages().map(p=>p.handle));
+      const blocked=new Set(BLOCKLIST.map(b=>b.handle));
+      let added=0,dupes=0,blk=0;
+      mock.forEach(p=>{
+        if(blocked.has(p.handle)){blk++;return;}
+        if(existing.has(p.handle)){dupes++;return;}
+        MANUAL.push({...p,status:'new',today:true,viral:false,di:0,addedBy:CU?CU.name:'Unknown',addedAt:new Date().toISOString()});
+        added++;
+      });
+      ss('nf_manual',MANUAL);
+      prog.innerHTML=`<div class="imp-prog">`+steps.map(s=>`<div class="imp-step"><span class="imp-icon imp-ok">✓</span><span>${s}</span></div>`).join('')+`</div>
+      <div class="imp-result">
+        <div class="imp-result-title">✓ Import complete</div>
+        <div class="imp-result-body">${added} new creators added · ${dupes} duplicates skipped · ${blk} blocked pages excluded<br><span style="font-size:11.5px;opacity:0.85;">Review and edit niches in Manage Pages if needed.</span></div>
+      </div>`;
+      document.getElementById('soundSubmitBtn').disabled=false;
+      render(); renderManage();
+      showToast(`${added} creators imported ✓`);
+    } else drawProg();
+  },650);
+}
+
+// ── SCRAPER SIM ──
+function runScraper(){
+  const btn=document.getElementById('runBtn'); btn.disabled=true;
+  document.getElementById('lo').classList.add('open');
+  const steps=[['Connecting to TikTok…','Initialising scraper'],['Scanning hashtags…','Identifying trending pages'],['Extracting bio data…','Parsing emails'],['Scoring pages…','Calculating engagement'],['Finalising…','Writing to database']];
+  let i=0;const iv=setInterval(()=>{
+    if(i<steps.length){document.getElementById('loMsg').textContent=steps[i][0];document.getElementById('loSub').textContent=steps[i][1];i++;}
+    else{clearInterval(iv);document.getElementById('lo').classList.remove('open');btn.disabled=false;document.getElementById('lastRun').textContent='Last run: Just now';showToast('Scrape complete — 20 pages found ✓');}
+  },900);
+}
+
+// ── INIT ──
+initAuth();
+</script>
+</body>
+</html>
